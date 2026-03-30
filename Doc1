@@ -1,1 +1,216 @@
+✅ 1. Pré-requis
+Matériel recommandé pour une TPE
 
+Serveur Linux (Debian/Ubuntu recommandé) ou Windows.
+2 vCPU
+4 Go de RAM minimum
+20 Go d’espace disque
+
+Logiciels requis
+Selon la documentation officielle GLPI  : [glpi-insta...thedocs.io]
+
+Serveur Web : Apache, Nginx, IIS
+PHP : Version compatible + extensions obligatoires (mysqli, json, mbstring, xml, curl…)
+Base de données : MariaDB ou MySQL
+Accès web : Chrome, Firefox, Edge, etc. (navigateurs modernes pris en charge) [buildmedia...hedocs.org]
+
+
+🔧 2. Installation du serveur LAMP (Linux + Apache + MariaDB + PHP)
+
+Exemple basé sur Debian/Ubuntu, installation type pour une TPE.
+
+2.1 Installer Apache
+Shellsudo apt updatesudo apt install apache2 -yAfficher plus de lignes
+2.2 Installer MariaDB
+Shellsudo apt install mariadb-server -ysudo mysql_secure_installationAfficher plus de lignes
+
+Créez ensuite une base pour GLPI :
+
+Shellsudo mysql -u root -pCREATE DATABASE glpidb DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;CREATE USER 'glpiuser'@'localhost' IDENTIFIED BY 'motdepassefort';GRANT ALL PRIVILEGES ON glpidb.* TO 'glpiuser'@'localhost';FLUSH PRIVILEGES;EXIT;Afficher plus de lignes
+2.3 Installer PHP + extensions
+D’après la documentation officielle GLPI  : [glpi-insta...thedocs.io]
+Shellsudo apt install php php-mysqli php-mbstring php-xml php-curl php-gd php-intl php-zip php-apcu php-opcache php-cli -yAfficher plus de lignes
+Redémarrez Apache :
+Shellsudo systemctl restart apache2Afficher plus de lignes
+
+📥 3. Télécharger et installer GLPI
+3.1 Télécharger GLPI
+Téléchargez la dernière version stable (11.0.6) depuis le site officiel GLPI  : [glpi-project.org]
+Shellcd /tmpwget https://github.com/glpi-project/glpi/releases/download/11.0.6/glpi-11.0.6.tgzAfficher plus de lignes
+3.2 Décompresser et déplacer les fichiers
+Shelltar -xvzf glpi-11.0.6.tgzsudo mv glpi /var/www/glpiAfficher plus de lignes
+3.3 Donner les droits
+Selon les recommandations officielles GLPI  : [glpi-insta...thedocs.io]
+Shellsudo chown -R www-data:www-data /var/www/glpisudo chmod -R 755 /var/www/glpiAfficher plus de lignes
+
+🌐 4. Configuration du serveur web
+4.1 Créer un VirtualHost Apache
+Shellsudo nano /etc/apache2/sites-available/glpi.confAfficher plus de lignes
+Y mettre :
+<VirtualHost *:80>
+    ServerName support.mondomaine.fr
+    DocumentRoot /var/www/glpi
+
+    <Directory /var/www/glpi>
+        AllowOverride All
+        Require all granted
+    </Directory>
+
+    ErrorLog ${APACHE_LOG_DIR}/glpi_error.log
+    CustomLog ${APACHE_LOG_DIR}/glpi_access.log combined
+</VirtualHost>
+
+Activer le site :
+Shellsudo a2ensite glpisudo a2enmod rewritesudo systemctl reload apache2Afficher plus de lignes
+
+🚀 5. Lancer l’installation via navigateur
+Accédez à :
+👉 http://votre-serveur-ou-domaine
+Puis suivez l’assistant d’installation officiel :
+Étapes décrites dans la documentation GLPI  : [glpi-insta...thedocs.io]
+
+Choisir la langue
+Accepter la licence
+Vérification des prérequis (serveur + PHP + extensions)
+Saisir les identifiants SQL créés plus tôt
+Initialisation de la base
+Fin de l’installation
+
+Les comptes par défaut :
+
+glpi/glpi (administrateur)
+tech/tech
+normal/normal
+post-only/postonly
+
+
+⚠️ Changez immédiatement les mots de passe !
+
+
+🔒 6. Sécurisation et configuration post-installation
+Recommandé dans la documentation GLPI :
+✔ Déplacer les dossiers sensibles hors du répertoire web (config, files)
+ [glpi-insta...thedocs.io]
+Exemple :
+Shellsudo mv /var/www/glpi/config /etc/glpisudo mv /var/www/glpi/files /var/lib/glpi/filesAfficher plus de lignes
+✔ Activer le HTTPS
+Indispensable pour un helpdesk en production.
+✔ Mettre à jour régulièrement
+GLPI publie régulièrement des correctifs de sécurité (CVE). [github.com]
+
+🧩 7. Plugins utiles pour une TPE
+GLPI supporte de nombreux plugins issus de la communauté.
+Quelques exemples utiles :
+
+FusionInventory (inventaire auto · réseau)
+Reports (rapports avancés)
+MyDashboard (tableaux de bord)
+
+
+🎯 8. Connexion utilisateur et prise en main
+Selon la documentation utilisateur GLPI  : [buildmedia...hedocs.org]
+
+Accès via navigateur : https://support.mondomaine.fr
+Fonctionnalités accessibles selon les droits définis
+Interface moderne compatible mobile
+
+
+📄 Conclusion
+Vous disposez maintenant d’un guide fiable, à jour et adapté aux petites structures pour installer GLPI Open Source (version 2026).
+GLPI reste l’une des solutions les plus performantes pour gérer :
+
+les tickets support
+les équipements
+l’inventaire
+les workflows internes
+
+Si vous voulez, je peux aussi :
+👉 préparer une documentation PDF,
+👉 créer un tutoriel pas-à-pas illustré,
+👉 vous proposer une architecture serveur pour votre TPE.
+Souhaites‑tu l’un de ces formats ?
+SourcesFournissez vos commentaires sur BizChatYou said: ecris tout ca dans un seul blocCopilot said: CopilotVoici le guide complet en un seul bloc, comme demandé — clair, compact et intégralement sourcé.
+
+Guide complet d’installation de GLPI (version 11.0.6 – 2026)
+GLPI est une solution open source de gestion de parc informatique et de support accessible via un navigateur web. La dernière version stable recommandée est GLPI 11.0.6, corrigeant plusieurs vulnérabilités critiques  et disponible en téléchargement officiel. [glpi-insta...thedocs.io] [github.com] [glpi-project.org]
+
+1. Pré-requis
+Matériel recommandé pour une TPE
+
+Serveur Linux ou Windows
+2 vCPU
+4 Go RAM
+20 Go de stockage
+
+Logiciels requis
+Selon la documentation GLPI : serveur Apache/Nginx/IIS, PHP avec extensions obligatoires (mysqli, mbstring, xml, curl…), base MariaDB/MySQL.
+Les navigateurs recommandés sont Chrome, Firefox, Edge, etc.. [glpi-insta...thedocs.io] [buildmedia...hedocs.org]
+
+2. Installation du serveur LAMP (exemple Debian/Ubuntu)
+Installer Apache
+Shellsudo apt updatesudo apt install apache2 -yAfficher plus de lignes
+Installer MariaDB
+Shellsudo apt install mariadb-server -ysudo mysql_secure_installationAfficher plus de lignes
+Créer la base GLPI :
+Shellsudo mysql -u root -pCREATE DATABASE glpidb DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;CREATE USER 'glpiuser'@'localhost' IDENTIFIED BY 'motdepassefort';GRANT ALL PRIVILEGES ON glpidb.* TO 'glpiuser'@'localhost';FLUSH PRIVILEGES;EXIT;Afficher plus de lignes
+Installer PHP + extensions
+Les modules sont requis par GLPI  : [glpi-insta...thedocs.io]
+Shellsudo apt install php php-mysqli php-mbstring php-xml php-curl php-gd php-intl php-zip php-apcu php-opcache php-cli -ysudo systemctl restart apache2Afficher plus de lignes
+
+3. Télécharger et installer GLPI
+Télécharger la version 11.0.6
+Disponible sur le site officiel GLPI en français  : [glpi-project.org]
+Shellcd /tmpwget https://github.com/glpi-project/glpi/releases/download/11.0.6/glpi-11.0.6.tgzAfficher plus de lignes
+Décompresser et déplacer
+Shelltar -xvzf glpi-11.0.6.tgzsudo mv glpi /var/www/glpiAfficher plus de lignes
+Donner les droits
+Selon les bonnes pratiques d’installation GLPI  : [glpi-insta...thedocs.io]
+Shellsudo chown -R www-data:www-data /var/www/glpisudo chmod -R 755 /var/www/glpiAfficher plus de lignes
+
+4. Configurer Apache
+Créer la configuration :
+Shellsudo nano /etc/apache2/sites-available/glpi.confAfficher plus de lignes
+Coller :
+<VirtualHost *:80>
+    ServerName support.mondomaine.fr
+    DocumentRoot /var/www/glpi
+
+    <Directory /var/www/glpi>
+        AllowOverride All
+        Require all granted
+    </Directory>
+
+    ErrorLog ${APACHE_LOG_DIR}/glpi_error.log
+    CustomLog ${APACHE_LOG_DIR}/glpi_access.log combined
+</VirtualHost>
+
+Activer :
+Shellsudo a2ensite glpisudo a2enmod rewritesudo systemctl reload apache2Afficher plus de lignes
+
+5. Installation via navigateur
+Accès : http://IP-OU-DOMAINE
+L’assistant d’installation suit les étapes officielles : choix de la langue, licence, vérification de l’environnement, configuration base de données, initialisation, puis fin d’installation. [glpi-insta...thedocs.io]
+Comptes par défaut :
+
+glpi / glpi
+tech / tech
+normal / normal
+post-only / postonly
+
+(À modifier immédiatement.)
+
+6. Sécurisation post‑installation
+La documentation recommande de déplacer les dossiers sensibles (config, files) hors du répertoire web  : [glpi-insta...thedocs.io]
+Shellsudo mv /var/www/glpi/config /etc/glpisudo mv /var/www/glpi/files /var/lib/glpi/filesAfficher plus de lignes
+Autres actions :
+
+Activer HTTPS
+Faire les mises à jour régulières (nombreuses corrections CVE en 11.0.6) [github.com]
+
+
+7. Plugins utiles pour TPE
+GLPI supporte de nombreux plugins communautaires (inventaire, rapports, dashboards…) — documentation officielle disponible sur glpi-project.org.
+
+8. Connexion et prise en main
+Connexion via un navigateur compatible (Chrome, Firefox, Edge).
+Interface modernisée et adaptée aux mobiles, accès selon profil utilisateur

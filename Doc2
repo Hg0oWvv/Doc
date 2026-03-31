@@ -1,0 +1,82 @@
+-----------------------------------------
+MAJ system
+apt update && apt upgrade -y
+-----------------------------------------
+
+-----------------------------------------
+Installation d’Apache, PHP et des extensions requises
+apt install -y apache2 php php-{apcu,cli,common,curl,gd,imap,ldap,mysql,xmlrpc,xml,mbstring,bcmath,intl,zip,redis,bz2} \
+libapache2-mod-php php-soap php-cas
+```[2](https://help.glpi-project.org/tutorials/fr/procedures/install_glpi)
+
+## Installation de MariaDB
+```bash
+apt install -y mariadb-server
+```[2](https://help.glpi-project.org/tutorials/fr/procedures/install_glpi)
+
+---
+
+# 3. Configuration de MariaDB
+
+## Sécurisation
+```bash
+mysql_secure_installation
+-----------------------------------------
+
+-----------------------------------------
+Importation des données de fuseaux horaires
+mysql_tzinfo_to_sql /usr/share/zoneinfo | mysql -u root -p mysql
+```[2](https://help.glpi-project.org/tutorials/fr/procedures/install_glpi)
+
+## Création de la base et de l’utilisateur GLPI
+```sql
+CREATE DATABASE glpi;
+CREATE USER 'glpi'@'localhost' IDENTIFIED BY 'MotDePasseFort';
+GRANT ALL PRIVILEGES ON glpi.* TO 'glpi'@'localhost';
+GRANT SELECT ON mysql.time_zone_name TO 'glpi'@'localhost';
+FLUSH PRIVILEGES;
+```[2](https://help.glpi-project.org/tutorials/fr/procedures/install_glpi)
+
+---
+
+# 4. Installation de GLPI
+
+## Téléchargement de GLPI
+Télécharger l’archive .tgz sur le site GLPI ou via wget dans /var/www :
+```bash
+cd /var/www/html
+wget https://github.com/glpi-project/glpi/releases/latest/download/glpi.tgz
+tar -xzf glpi.tgz
+chown -R www-data:www-data glpi
+```[2](https://help.glpi-project.org/tutorials/fr/procedures/install_glpi)
+
+---
+
+# 5. Configuration Apache
+
+Créer le fichier de configuration GLPI :
+```bash
+nano /etc/apache2/sites-available/glpi.conf
+<VirtualHost *:80>
+    DocumentRoot /var/www/html/glpi
+    ServerName glpi.mondomaine.local
+
+    <Directory /var/www/html/glpi>
+        AllowOverride All
+        Require all granted
+    </Directory>
+</VirtualHost>
+
+
+a2ensite glpi.conf
+a2enmod rewrite
+systemctl restart apache2
+```[1](https://glpi-install.readthedocs.io/)
+
+---
+
+# 6. Installation via interface web
+
+Accéder à l’URL suivante :
+http://IP-DU-SERVEUR/glpi
+-----------------------------------------
